@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiruthika Venkatesan — Data Management PM Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf8f4;--bg2:#f2ede4;--bg3:#e8e0d0;
+  --navy:#0a1628;--navy2:#152647;--navy3:#1e3a6e;
+  --gold:#b8860b;--gold2:#d4a017;--gold3:rgba(184,134,11,0.1);
+  --slate:#4a5568;--muted:#8c8070;
+  --border:rgba(10,22,40,0.08);--border2:rgba(10,22,40,0.14);
+  --green:#1a6b42;--green2:#e8f5ee;
+  --red:#8b1a1a;--red2:#fdf0f0;
+  --serif:'Playfair Display',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'IBM Plex Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--navy);line-height:1.6;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:.9rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(250,248,244,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.04em}
+.nav-r{display:flex;align-items:center;gap:2rem}
+.nav-r a{font-family:var(--mono);font-size:.6rem;color:var(--muted);text-decoration:none;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
+.nav-r a:hover{color:var(--navy)}
+.nav-badge{font-family:var(--mono);font-size:.56rem;background:var(--navy);color:white;padding:3px 10px;border-radius:2px;letter-spacing:.08em}
+
+/* HERO */
+.hero{min-height:100vh;padding:8rem 3rem 5rem;display:grid;grid-template-columns:1.1fr 0.9fr;gap:5rem;align-items:center;border-bottom:1px solid var(--border2);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-200px;right:-200px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(184,134,11,0.05),transparent 65%);pointer-events:none}
+.eyebrow{font-family:var(--mono);font-size:.6rem;color:var(--gold);letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:1.4rem;animation:fadeUp .6s ease both}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+.hero h1{font-family:var(--serif);font-size:clamp(2.4rem,4.5vw,3.8rem);font-weight:400;line-height:1.1;letter-spacing:-.01em;margin-bottom:1.4rem;animation:fadeUp .6s .08s ease both}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:.92rem;color:var(--slate);line-height:1.85;max-width:440px;margin-bottom:2.5rem;font-weight:300;animation:fadeUp .6s .16s ease both}
+.ctas{display:flex;gap:1rem;animation:fadeUp .6s .24s ease both}
+.cta-p{padding:.7rem 1.8rem;background:var(--navy);color:white;font-size:.82rem;font-weight:500;text-decoration:none;border-radius:3px;border:none;cursor:pointer;font-family:var(--sans);transition:background .2s}
+.cta-p:hover{background:var(--navy2)}
+.cta-g{padding:.7rem 1.8rem;border:1px solid var(--border2);color:var(--navy);font-size:.82rem;text-decoration:none;border-radius:3px;transition:all .2s}
+.cta-g:hover{border-color:var(--navy);background:var(--bg2)}
+
+/* DATA LINEAGE MOCKUP */
+.lineage-card{background:white;border:1px solid var(--border2);border-radius:8px;overflow:hidden;animation:fadeUp .6s .12s ease both;box-shadow:0 20px 60px rgba(10,22,40,.08)}
+.lc-header{background:var(--navy);padding:.7rem 1.1rem;display:flex;align-items:center;justify-content:space-between}
+.lc-title{font-family:var(--mono);font-size:.58rem;color:rgba(255,255,255,.6);letter-spacing:.08em}
+.lc-status{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.55rem;color:#4ade80}
+.lc-status::before{content:'';width:5px;height:5px;border-radius:50%;background:#4ade80;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.lc-body{padding:1.2rem}
+.lineage-flow{display:flex;align-items:center;gap:0;margin-bottom:1.2rem;overflow:hidden}
+.lf-node{flex:1;text-align:center;position:relative}
+.lf-box{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:.5rem .4rem;font-family:var(--mono);font-size:.5rem;color:var(--navy);margin:0 3px;transition:all .3s;cursor:default}
+.lf-box.active{background:var(--navy);color:white;border-color:var(--navy)}
+.lf-box.done{background:var(--green2);color:var(--green);border-color:rgba(26,107,66,.2)}
+.lf-box.warn{background:var(--gold3);color:var(--gold);border-color:rgba(184,134,11,.2)}
+.lf-label{font-family:var(--mono);font-size:.45rem;color:var(--muted);margin-top:3px}
+.lf-arrow{font-size:.7rem;color:var(--border2);flex-shrink:0;margin:0 -2px}
+.lc-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1rem}
+.lc-m{background:var(--bg2);border:1px solid var(--border);border-radius:3px;padding:.6rem;text-align:center}
+.lc-v{font-family:var(--mono);font-size:1rem;font-weight:500;display:block;line-height:1}
+.lc-l{font-family:var(--mono);font-size:.46rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.lc-chart{position:relative;height:88px}
+.quality-bars{display:flex;flex-direction:column;gap:4px}
+.qb-row{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.5rem}
+.qb-label{width:52px;color:var(--muted);text-align:right;flex-shrink:0}
+.qb-track{flex:1;height:6px;background:var(--bg2);border-radius:100px;overflow:hidden}
+.qb-fill{height:100%;border-radius:100px;transition:width 1.5s ease}
+.qb-val{width:36px;color:var(--navy);font-weight:500;text-align:right;flex-shrink:0}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);gap:1px;background-color:rgba(255,255,255,.08)}
+.sbox{background:var(--navy);padding:2.5rem 2rem;text-align:center;transition:background .2s}
+.sbox:hover{background:var(--navy2)}
+.snum{font-family:var(--serif);font-size:3rem;font-style:italic;color:var(--gold2);line-height:1;display:block}
+.ssuf{font-family:var(--serif);font-style:italic;font-size:2rem;color:var(--gold2)}
+.slbl{font-family:var(--mono);font-size:.56rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em;margin-top:8px;line-height:1.5}
+
+/* SECTIONS */
+.pad{padding:5rem 3rem}
+.sec-ey{font-family:var(--mono);font-size:.58rem;color:var(--gold);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.6rem}
+h2{font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:400;line-height:1.1;margin-bottom:2.5rem}
+h2 em{font-style:italic;color:var(--gold)}
+
+/* CASE STUDIES */
+.work-bg{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.tabs{display:flex;border-bottom:1px solid var(--border2);margin-bottom:3rem;overflow-x:auto}
+.tab{font-family:var(--mono);font-size:.58rem;padding:.8rem 1.4rem;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;transition:all .2s}
+.tab.on{color:var(--navy);border-bottom-color:var(--gold)}
+.tab:hover{color:var(--navy)}
+.panel{display:none}
+.panel.on{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:start}
+.pnum{font-family:var(--mono);font-size:.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+.ptitle{font-family:var(--serif);font-size:1.4rem;font-weight:400;line-height:1.2;margin-bottom:.9rem}
+.ptitle em{font-style:italic;color:var(--gold)}
+.pctx{border-left:2px solid var(--gold);padding:.75rem 1rem;background:var(--gold3);border-radius:0 3px 3px 0;font-size:.8rem;color:var(--navy);line-height:1.65;margin-bottom:1rem;font-style:italic}
+.pdesc{font-size:.82rem;color:var(--slate);line-height:1.8;margin-bottom:1.2rem;font-weight:300}
+.ptags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1.4rem}
+.ptag{font-family:var(--mono);font-size:.53rem;padding:3px 7px;border:1px solid var(--border2);color:var(--muted);border-radius:2px;letter-spacing:.03em}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.kpi{background:white;border:1px solid var(--border);border-radius:4px;padding:.85rem;text-align:center;transition:border-color .2s}
+.kpi:hover{border-color:var(--gold)}
+.kv{font-family:var(--serif);font-size:1.25rem;font-style:italic;color:var(--navy);display:block;line-height:1}
+.kl{font-family:var(--mono);font-size:.48rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+.cbox{background:white;border:1px solid var(--border);border-radius:5px;padding:1.1rem}
+.cttl{font-family:var(--mono);font-size:.52rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}
+.cleg{display:flex;gap:10px;margin-bottom:7px;font-family:var(--mono);font-size:.5rem;color:var(--muted)}
+.ld{width:7px;height:7px;border-radius:1px;display:inline-block;margin-right:3px;vertical-align:middle}
+
+/* SKILLS */
+.sk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+.sk-card{background:white;border:1px solid var(--border);border-radius:4px;padding:1.2rem;transition:all .4s;opacity:0;transform:translateY(10px)}
+.sk-card.vis{opacity:1;transform:translateY(0)}
+.sk-card:hover{border-color:var(--gold);box-shadow:0 4px 20px rgba(184,134,11,.08)}
+.sk-lbl{font-family:var(--mono);font-size:.54rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;padding-bottom:.6rem;border-bottom:1px solid var(--border);margin-bottom:.7rem}
+.sk-tags{display:flex;flex-wrap:wrap;gap:.28rem}
+.sk-t{font-size:.73rem;color:var(--slate);background:var(--bg);border:1px solid var(--border);padding:3px 7px;border-radius:2px;font-weight:300;transition:all .2s}
+.sk-t:hover{background:var(--gold3);border-color:rgba(184,134,11,.3);color:var(--navy)}
+
+/* PROCESS */
+.proc-bg{background:var(--bg);border-top:1px solid var(--border);padding:5rem 3rem}
+.proc-flow{display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin-top:2.5rem}
+.proc-flow::before{content:'';position:absolute;top:20px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,var(--gold),var(--navy),var(--green));opacity:.2}
+.prs{text-align:center;padding:0 .5rem;position:relative;z-index:1}
+.prn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border2);background:white;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.6rem;color:var(--muted);margin:0 auto 1rem;transition:all .3s;cursor:default}
+.prs:hover .prn{background:var(--navy);border-color:var(--navy);color:white}
+.prs:hover .prh{color:var(--gold)}
+.prh{font-family:var(--serif);font-size:.9rem;font-weight:400;margin-bottom:.3rem;transition:color .2s}
+.prd{font-size:.68rem;color:var(--muted);line-height:1.5;font-weight:300}
+.prm{font-family:var(--mono);font-size:.56rem;color:var(--gold);margin-top:.4rem;opacity:.7}
+
+/* CONTACT */
+.contact{background:var(--navy);padding:5rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.contact h2{color:white;margin-bottom:1rem}
+.contact p{color:rgba(255,255,255,.5);font-size:.88rem;line-height:1.8;font-weight:300}
+.c-list{display:flex;flex-direction:column;gap:.6rem}
+.crow{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.1rem;border:1px solid rgba(255,255,255,.1);color:white;text-decoration:none;font-size:.84rem;border-radius:3px;transition:all .2s}
+.crow:hover{border-color:var(--gold2);color:var(--gold2);background:rgba(212,160,23,.05)}
+.ctag{font-family:var(--mono);font-size:.52rem;color:rgba(255,255,255,.3);letter-spacing:.08em;text-transform:uppercase}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){nav{padding:.8rem 1.5rem}.nav-r a{display:none}.hero{grid-template-columns:1fr;padding:7rem 1.5rem 3rem;gap:2.5rem}.stats{grid-template-columns:1fr 1fr}.pad,.proc-bg,.contact{padding:3.5rem 1.5rem}.panel.on{grid-template-columns:1fr}.sk-grid{grid-template-columns:1fr 1fr}.proc-flow{grid-template-columns:1fr;gap:1.5rem}.proc-flow::before{display:none}.contact{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">kiruthika.venkatesan / data management pm</div>
+  <div class="nav-r">
+    <a href="#work">Work</a><a href="#skills">Skills</a><a href="#process">Process</a><a href="#contact">Contact</a>
+    <span class="nav-badge">New York, NY</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="eyebrow">Product Manager — Data Management · Governance · Enterprise Platforms</div>
+    <h1>Turning complex data into<br><em>trusted, governed,</em><br>scalable products.</h1>
+    <p class="hero-sub">5+ years owning enterprise data management, data modeling, and governance platforms in regulated financial services — translating data architecture complexity into products that deliver measurable compliance and reliability outcomes.</p>
+    <div class="ctas">
+      <button class="cta-p" onclick="document.getElementById('work').scrollIntoView({behavior:'smooth'})">See case studies →</button>
+      <a href="#contact" class="cta-g">Get in touch</a>
+    </div>
+  </div>
+
+  <!-- DATA LINEAGE MOCKUP -->
+  <div class="lineage-card">
+    <div class="lc-header">
+      <span class="lc-title">ENTERPRISE DATA LINEAGE · GOVERNANCE PLATFORM</span>
+      <span class="lc-status">monitoring</span>
+    </div>
+    <div class="lc-body">
+      <div class="lineage-flow">
+        <div class="lf-node"><div class="lf-box done">SOURCE<br>INGESTION</div><div class="lf-label">Raw</div></div>
+        <span class="lf-arrow">→</span>
+        <div class="lf-node"><div class="lf-box done">DATA<br>VALIDATION</div><div class="lf-label">Quality</div></div>
+        <span class="lf-arrow">→</span>
+        <div class="lf-node"><div class="lf-box active">MODELING<br>LAYER</div><div class="lf-label">Transform</div></div>
+        <span class="lf-arrow">→</span>
+        <div class="lf-node"><div class="lf-box warn">CATALOG<br>INDEX</div><div class="lf-label">Metadata</div></div>
+        <span class="lf-arrow">→</span>
+        <div class="lf-node"><div class="lf-box">GOVERNED<br>OUTPUT</div><div class="lf-label">Compliant</div></div>
+      </div>
+      <div class="lc-metrics">
+        <div class="lc-m"><span class="lc-v" style="color:var(--green)" id="v1">0</span><span class="lc-l">Records validated/day</span></div>
+        <div class="lc-m"><span class="lc-v" style="color:var(--gold)" id="v2">0%</span><span class="lc-l">Catalog accuracy</span></div>
+        <div class="lc-m"><span class="lc-v" style="color:var(--navy)" id="v3">0%</span><span class="lc-l">Compliance score</span></div>
+      </div>
+      <div style="margin-bottom:.8rem">
+        <div style="font-family:var(--mono);font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Data quality by layer</div>
+        <div class="quality-bars">
+          <div class="qb-row"><span class="qb-label">Ingestion</span><div class="qb-track"><div class="qb-fill" style="width:0%;background:var(--green)" data-w="94"></div></div><span class="qb-val" data-v="94%">–</span></div>
+          <div class="qb-row"><span class="qb-label">Modeling</span><div class="qb-track"><div class="qb-fill" style="width:0%;background:var(--navy)" data-w="97"></div></div><span class="qb-val" data-v="97%">–</span></div>
+          <div class="qb-row"><span class="qb-label">Catalog</span><div class="qb-track"><div class="qb-fill" style="width:0%;background:var(--gold)" data-w="97"></div></div><span class="qb-val" data-v="97.3%">–</span></div>
+          <div class="qb-row"><span class="qb-label">Governed</span><div class="qb-track"><div class="qb-fill" style="width:0%;background:var(--green)" data-w="100"></div></div><span class="qb-val" data-v="100%">–</span></div>
+        </div>
+      </div>
+      <div class="lc-chart"><canvas id="heroC"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="sbox"><span class="counter snum" data-t="41">0</span><span class="ssuf">%</span><div class="slbl">Data discovery<br>time reduced</div></div>
+  <div class="sbox"><span class="counter snum" data-t="97">0</span><span class="ssuf">%</span><div class="slbl">Catalog accuracy<br>achieved</div></div>
+  <div class="sbox"><span class="counter snum" data-t="89">0</span><span class="ssuf">%</span><div class="slbl">Data catalog<br>adoption</div></div>
+  <div class="sbox"><span class="counter snum" data-t="100">0</span><span class="ssuf">%</span><div class="slbl">Compliance gaps<br>eliminated</div></div>
+</div>
+
+<!-- CASE STUDIES -->
+<section class="work-bg pad" id="work">
+  <div class="sec-ey">Case studies</div>
+  <h2>Products I've owned.<br><em>Outcomes I've delivered.</em></h2>
+  <div class="tabs">
+    <div class="tab on" onclick="sw(0,this)">Data Governance</div>
+    <div class="tab" onclick="sw(1,this)">Metadata Catalog</div>
+    <div class="tab" onclick="sw(2,this)">Data Modeling Platform</div>
+    <div class="tab" onclick="sw(3,this)">Pipeline Quality</div>
+  </div>
+
+  <div class="panel on" id="p0">
+    <div>
+      <div class="pnum">01 — Data Governance · FINRA · 2025</div>
+      <div class="ptitle">Eliminating compliance gaps in <em>regulatory data</em> reporting</div>
+      <div class="pctx">Data quality gaps across 4 upstream sources were causing compliance risk in regulatory reporting at a platform processing 75B+ daily market events. Schema inconsistencies went undetected until audit time.</div>
+      <div class="pdesc">Conducted quantitative and qualitative analysis with 18 stakeholders to root-cause schema inconsistencies. Defined product requirements for automated validation workflows on Snowflake and SQL. Led change management across 3 cross-functional teams and drove end-to-end delivery within 2 sprint cycles.</div>
+      <div class="ptags"><span class="ptag">Data Governance</span><span class="ptag">Snowflake</span><span class="ptag">SQL</span><span class="ptag">Compliance</span><span class="ptag">Change Management</span><span class="ptag">Financial Services</span></div>
+      <div class="kpis"><div class="kpi"><span class="kv">100%</span><span class="kl">Compliance gaps closed</span></div><div class="kpi"><span class="kv">31%</span><span class="kl">Remediation cost cut</span></div><div class="kpi"><span class="kv">Zero</span><span class="kl">Audit findings</span></div></div>
+    </div>
+    <div class="cbox">
+      <div class="cttl">Compliance gap rate — before & after governance solution</div>
+      <div class="cleg"><span><span class="ld" style="background:#8b1a1a"></span>Gap rate %</span><span><span class="ld" style="background:var(--green)"></span>Post-launch</span></div>
+      <div style="position:relative;height:200px"><canvas id="c0"></canvas></div>
+      <div style="font-family:var(--mono);font-size:.52rem;color:var(--gold);margin-top:8px;text-align:center">↑ Governance solution launched Sprint 6</div>
+    </div>
+  </div>
+
+  <div class="panel" id="p1">
+    <div>
+      <div class="pnum">02 — Metadata Management · Cognizant · 2021–2024</div>
+      <div class="ptitle">Building an enterprise metadata catalog with <em>89% adoption</em></div>
+      <div class="pctx">Metadata management and data cataloging were siloed across 6 teams with no shared data governance standard. Data engineers spent 40+ minutes per session finding authoritative data definitions.</div>
+      <div class="pdesc">Conducted market research on emerging technologies and built the product vision for a unified metadata management solution. Led cross-functional partnership across data engineering, compliance, and architecture teams. Defined data governance policies and cataloging schemas — delivered from discovery through go-live in 10 months.</div>
+      <div class="ptags"><span class="ptag">Metadata Management</span><span class="ptag">Data Cataloging</span><span class="ptag">Data Governance</span><span class="ptag">Apache Atlas</span><span class="ptag">AWS</span><span class="ptag">Enterprise</span></div>
+      <div class="kpis"><div class="kpi"><span class="kv">89%</span><span class="kl">Platform adoption</span></div><div class="kpi"><span class="kv">69→97.3%</span><span class="kl">Catalog accuracy</span></div><div class="kpi"><span class="kv">6 mo</span><span class="kl">Time to go-live</span></div></div>
+    </div>
+    <div class="cbox">
+      <div class="cttl">Catalog accuracy — 6 months post-launch</div>
+      <div class="cleg"><span><span class="ld" style="background:var(--navy)"></span>Accuracy %</span></div>
+      <div style="position:relative;height:200px"><canvas id="c1"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p2">
+    <div>
+      <div class="pnum">03 — Data Modeling · Cognizant · 2021–2024</div>
+      <div class="ptitle">Unifying data architecture across <em>5 business units</em></div>
+      <div class="pctx">Enterprise clients operated fragmented data architectures with no unified data modeling standard across conceptual, logical, and physical layers — causing 38% of cross-system data errors and slowing analytics delivery.</div>
+      <div class="pdesc">Led product discovery and ideation, defined a data modeling governance framework aligned to industry standards, and drove end-to-end product delivery of a centralized data architecture platform on AWS and Snowflake. Managed dependency management across 6 streams and maintained a prioritized product backlog through launch.</div>
+      <div class="ptags"><span class="ptag">Data Modeling</span><span class="ptag">Data Architecture</span><span class="ptag">AWS</span><span class="ptag">Snowflake</span><span class="ptag">Conceptual Modeling</span><span class="ptag">Logical Modeling</span></div>
+      <div class="kpis"><div class="kpi"><span class="kv">44%</span><span class="kl">Architecture consistency</span></div><div class="kpi"><span class="kv">38%</span><span class="kl">Cross-system errors cut</span></div><div class="kpi"><span class="kv">Zero</span><span class="kl">Compliance gaps</span></div></div>
+    </div>
+    <div class="cbox">
+      <div class="cttl">Data architecture consistency — quarterly improvement</div>
+      <div class="cleg"><span><span class="ld" style="background:var(--gold)"></span>Consistency score</span></div>
+      <div style="position:relative;height:200px"><canvas id="c2"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p3">
+    <div>
+      <div class="pnum">04 — Pipeline Quality · Cognizant / FINRA · 2020–2025</div>
+      <div class="ptitle">Reducing data pipeline SLA breach rate from <em>18% to 2.1%</em></div>
+      <div class="pctx">Data pipeline failures were causing a 23% error rate in client-facing financial reports. SLA breaches were frequent and untracked — engineering had no clear quality requirements to build against.</div>
+      <div class="pdesc">Defined product requirements for automated data validation workflows and SLA thresholds on Snowflake and SQL with DBT-based quality controls. Set clear success criteria for engineering to optimize ingestion. Led release management and continuous improvement using JIRA and Agile across 3 consecutive releases.</div>
+      <div class="ptags"><span class="ptag">Data Quality</span><span class="ptag">SQL</span><span class="ptag">Snowflake</span><span class="ptag">DBT</span><span class="ptag">JIRA</span><span class="ptag">Agile</span><span class="ptag">Release Management</span></div>
+      <div class="kpis"><div class="kpi"><span class="kv">23→3.1%</span><span class="kl">Error rate</span></div><div class="kpi"><span class="kv">18→2.1%</span><span class="kl">SLA breach rate</span></div><div class="kpi"><span class="kv">94%</span><span class="kl">On-time delivery</span></div></div>
+    </div>
+    <div class="cbox">
+      <div class="cttl">Pipeline SLA breach rate — weekly trend</div>
+      <div class="cleg"><span><span class="ld" style="background:#8b1a1a"></span>SLA breach %</span><span><span class="ld" style="background:var(--green)"></span>Target</span></div>
+      <div style="position:relative;height:200px"><canvas id="c3"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="pad" id="skills" style="background:var(--bg);border-top:1px solid var(--border)">
+  <div class="sec-ey">Technical expertise</div>
+  <h2>What I bring<br><em>to the data team.</em></h2>
+  <div class="sk-grid">
+    <div class="sk-card" data-a><div class="sk-lbl">Data Modeling & Architecture</div><div class="sk-tags"><span class="sk-t">Data Modeling</span><span class="sk-t">Conceptual Modeling</span><span class="sk-t">Logical Modeling</span><span class="sk-t">Physical Modeling</span><span class="sk-t">Data Architecture</span><span class="sk-t">Data Ontology</span></div></div>
+    <div class="sk-card" data-a><div class="sk-lbl">Governance & Compliance</div><div class="sk-tags"><span class="sk-t">Data Governance</span><span class="sk-t">Metadata Management</span><span class="sk-t">Data Cataloging</span><span class="sk-t">Regulatory</span><span class="sk-t">Controls</span><span class="sk-t">Risk Posture</span><span class="sk-t">Compliance</span></div></div>
+    <div class="sk-card" data-a><div class="sk-lbl">Technical Stack</div><div class="sk-tags"><span class="sk-t">AWS</span><span class="sk-t">Snowflake</span><span class="sk-t">SQL</span><span class="sk-t">Apache Atlas</span><span class="sk-t">Big Data</span><span class="sk-t">DBT</span><span class="sk-t">JIRA</span><span class="sk-t">Agile</span></div></div>
+    <div class="sk-card" data-a><div class="sk-lbl">Product Management</div><div class="sk-tags"><span class="sk-t">Product Strategy</span><span class="sk-t">Product Roadmap</span><span class="sk-t">Product Backlog</span><span class="sk-t">Release Management</span><span class="sk-t">Dependency Management</span><span class="sk-t">Change Management</span></div></div>
+    <div class="sk-card" data-a><div class="sk-lbl">Analytics & Insights</div><div class="sk-tags"><span class="sk-t">Quantitative Analysis</span><span class="sk-t">Qualitative Analysis</span><span class="sk-t">Business Cases</span><span class="sk-t">Market Research</span><span class="sk-t">Success Metrics</span><span class="sk-t">Performance Reporting</span></div></div>
+    <div class="sk-card" data-a><div class="sk-lbl">Leadership</div><div class="sk-tags"><span class="sk-t">Cross-Functional</span><span class="sk-t">Matrixed Organizations</span><span class="sk-t">Stakeholders</span><span class="sk-t">Financial Services</span><span class="sk-t">Continuous Improvement</span><span class="sk-t">Scalability</span></div></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="proc-bg" id="process">
+  <div class="sec-ey">How I work</div>
+  <h2>From data complexity<br><em>to governed product.</em></h2>
+  <div class="proc-flow">
+    <div class="prs"><div class="prn">01</div><div class="prh">Discover</div><div class="prd">Market research, stakeholder discovery, data quality audit</div><div class="prm">18+ sessions / project</div></div>
+    <div class="prs"><div class="prn">02</div><div class="prh">Model</div><div class="prd">Conceptual, logical, physical data modeling — governance standards</div><div class="prm">Industry-aligned</div></div>
+    <div class="prs"><div class="prn">03</div><div class="prh">Define</div><div class="prd">Product requirements, SLA thresholds, success metrics, backlog</div><div class="prm">Zero ambiguity</div></div>
+    <div class="prs"><div class="prn">04</div><div class="prh">Deliver</div><div class="prd">Release management, dependency tracking, change management</div><div class="prm">95% on-time</div></div>
+    <div class="prs"><div class="prn">05</div><div class="prh">Govern</div><div class="prd">Post-launch compliance, continuous improvement, audit readiness</div><div class="prm">Zero audit findings</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div>
+    <div class="sec-ey" style="color:rgba(255,255,255,.4)">Get in touch</div>
+    <h2 style="color:white">Ready to bring <em style="color:var(--gold2)">data clarity</em><br>to your enterprise.</h2>
+    <p style="margin-top:1rem">Based in New York, NY. Authorized to work in the US without sponsorship. Open to enterprise data management PM roles in regulated financial services environments.</p>
+  </div>
+  <div class="c-list">
+    <a href="mailto:kiruthikavenkat2704@gmail.com" class="crow">kiruthikavenkat2704@gmail.com<span class="ctag">Email</span></a>
+    <a href="tel:+17208135590" class="crow">(+1) 720-813-5590<span class="ctag">Phone</span></a>
+    <div class="crow" style="cursor:default">University of Denver · MS IT · GPA 3.97<span class="ctag">Education</span></div>
+    <div class="crow" style="cursor:default">New York, NY · No sponsorship required<span class="ctag">Location</span></div>
+  </div>
+</section>
+
+<script>
+function sw(i,el){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p'+i).classList.add('on');el.classList.add('on');}
+
+window.addEventListener('load',()=>{
+  const lt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(10,22,40,0.04)'},ticks:{color:'#8c8070',font:{size:10}}},y:{grid:{color:'rgba(10,22,40,0.04)'},ticks:{color:'#8c8070',font:{size:10}}}}};
+
+  // Hero chart — data volume over time
+  new Chart(document.getElementById('heroC'),{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{data:[71,74,78,82,88,94],borderColor:'#0a1628',backgroundColor:'rgba(10,22,40,0.05)',fill:true,tension:0.4,pointRadius:0},{data:[58,62,69,76,85,97],borderColor:'#b8860b',backgroundColor:'rgba(184,134,11,0.05)',fill:true,tension:0.4,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+
+  // c0 — compliance gap rate
+  new Chart(document.getElementById('c0'),{type:'line',data:{labels:['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10'],datasets:[{data:[18,17,19,18,20,8,3,1,0,0],borderColor:'#8b1a1a',backgroundColor:'rgba(139,26,26,0.06)',fill:true,tension:0.3,pointRadius:3,pointBackgroundColor:'#8b1a1a'},{data:[18,18,18,18,18,18,18,18,18,18],borderColor:'#e8e0d0',borderDash:[4,3],fill:false,pointRadius:0}]},options:{...lt,scales:{...lt.scales,y:{...lt.scales.y,title:{display:true,text:'Gap %',color:'#8c8070',font:{size:10}}}}}});
+
+  // c1 — catalog accuracy
+  new Chart(document.getElementById('c1'),{type:'line',data:{labels:['M1','M2','M3','M4','M5','M6'],datasets:[{data:[69,76,82,89,94,97.3],borderColor:'#0a1628',backgroundColor:'rgba(10,22,40,0.06)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#0a1628'}]},options:{...lt,scales:{...lt.scales,y:{...lt.scales.y,min:60,max:100}}}});
+
+  // c2 — data architecture consistency
+  new Chart(document.getElementById('c2'),{type:'bar',data:{labels:['Q1 Base','Q2','Q3','Q4'],datasets:[{data:[52,61,72,82],backgroundColor:['rgba(184,134,11,.3)','rgba(184,134,11,.5)','rgba(184,134,11,.7)','rgba(184,134,11,.9)'],borderRadius:3}]},options:{...lt,scales:{...lt.scales,y:{...lt.scales.y,min:40,max:90}}}});
+
+  // c3 — SLA breach rate
+  new Chart(document.getElementById('c3'),{type:'line',data:{labels:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],datasets:[{data:[18,17,16,14,11,8,6,4.2,3.1,2.8,2.3,2.1],borderColor:'#8b1a1a',backgroundColor:'rgba(139,26,26,0.06)',fill:true,tension:0.4,pointRadius:2,pointBackgroundColor:'#8b1a1a'},{data:[5,5,5,5,5,5,5,5,5,5,5,5],borderColor:'#1a6b42',borderDash:[4,3],fill:false,pointRadius:0}]},options:{...lt,scales:{...lt.scales,y:{...lt.scales.y,min:0,max:22}}}});
+
+  // Counters
+  const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(!en.isIntersecting)return;const t=parseInt(en.target.dataset.t);let c=0;const s=t/40;const iv=setInterval(()=>{c=Math.min(c+s,t);en.target.textContent=Math.round(c);if(c>=t)clearInterval(iv);},30);obs.unobserve(en.target);});},{threshold:.5});
+  document.querySelectorAll('.counter[data-t]').forEach(c=>obs.observe(c));
+
+  // Hero metric animations
+  const an=(el,tgt,sfx='')=>{let c=0;const s=tgt/25;const iv=setInterval(()=>{c=Math.min(c+s,tgt);el.textContent=Math.round(c)+sfx;if(c>=tgt)clearInterval(iv);},50);};
+  setTimeout(()=>{an(document.getElementById('v1'),75);an(document.getElementById('v2'),97,'%');an(document.getElementById('v3'),100,'%');},600);
+
+  // Quality bars animate on load
+  setTimeout(()=>{
+    document.querySelectorAll('.qb-fill').forEach(el=>{el.style.width=el.dataset.w+'%';});
+    document.querySelectorAll('.qb-val').forEach(el=>{el.textContent=el.dataset.v;});
+  },800);
+
+  // Skill cards
+  const ca=new IntersectionObserver(e=>{e.forEach((en,i)=>{if(en.isIntersecting)setTimeout(()=>en.target.classList.add('vis'),i*90);});},{threshold:.1});
+  document.querySelectorAll('[data-a]').forEach(el=>ca.observe(el));
+});
+</script>
+</body>
+</html>
